@@ -17,7 +17,7 @@ def store(name):
         r = dict(d['data']); r['id'] = d['id']; rows.append(r)
     return rows
 
-base = json.load(open(P('rounds_base_20261228.json'), encoding='utf-8'))
+base = json.load(open(P('rounds_base.json'), encoding='utf-8'))
 base_rows = base['rows'] if isinstance(base, dict) else base
 for r in base_rows: r.pop('check_note', None)  # research notes the page never shows
 data = {'rounds_base': base_rows, 'rounds_new': store('store_rounds.jsonl'),
