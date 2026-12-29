@@ -1,0 +1,372 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<link rel="stylesheet" href="style.css">
+
+<div class="aft">
+  <header class="aft-toprow" id="bar">
+      <p class="aft-brand">AI startup funding tracker</p>
+      <nav class="aft-nav" aria-label="Sections"><span class="aft-navink" aria-hidden="true"></span>
+        <a href="#top">Big picture</a><a href="#latest">This week</a><a href="#sectors">Sectors</a><a href="#infra">Infrastructure</a><a href="#cuts">Who and where</a><a href="#value">Price and pace</a><a href="#explorer">All rounds</a><a href="#runlog">Log</a>
+      </nav>
+      <div class="aft-theme aft-groove" role="group" aria-label="Colour theme">
+        <button type="button" class="aft-themebtn" data-theme="auto" aria-pressed="true">Auto</button>
+        <button type="button" class="aft-themebtn" data-theme="light" aria-pressed="false">Light</button>
+        <button type="button" class="aft-themebtn" data-theme="dark" aria-pressed="false">Dark</button>
+      </div>
+      <div class="aft-progress" aria-hidden="true"><span></span></div>
+    </header>
+  <section class="aft-hero" id="top">
+  <div class="aft-heroin">
+  <header class="aft-head">
+    <p class="aft-kicker"><span>01</span>The big picture</p>
+    <h1 class="aft-title">
+      <span class="aft-tq"><span data-draw="h_q" data-source="kpis" data-field="cur_q" data-row="0">…</span> till date</span>
+      <span class="aft-tl"><span class="aft-tn" data-draw="h_rounds" data-source="kpis" data-field="cur_rounds" data-row="0">…</span><span class="aft-tw">AI startup rounds</span></span>
+      <span class="aft-tl"><span class="aft-tn">US$<span data-draw="h_usd" data-source="kpis" data-field="cur_usd_bn" data-row="0">…</span>bn</span><span class="aft-tw">in total funding</span></span>
+    </h1>
+    <p class="aft-dek">Every round announced since 1 July 2026, checked against two or three sources and updated each morning. Sector startups and AI infrastructure are tracked as two baskets.</p>
+  </header>
+
+  <div class="aft-entry">
+  <div class="aft-entryhead"><span>Funding record, this quarter</span><span class="aft-chip-ok">Closed rounds only</span></div>
+  <div class="aft-kpis" id="kpis">
+    <div class="aft-card" id="kpi-sector" data-embeddable>
+      <div class="aft-lab">Busiest sector this quarter</div>
+      <div class="aft-bigtext dash-skeleton" data-draw="k_tsec" data-source="kpis" data-field="top_sector" data-row="0">…</div>
+      <div class="aft-note"><span data-draw="k_tsec_n" data-source="kpis" data-field="top_sector_rounds" data-row="0">…</span> rounds, US$<span data-draw="k_tsec_usd" data-source="kpis" data-field="top_sector_usd_bn" data-row="0">…</span>bn disclosed (sector startups only)</div>
+    </div>
+    <div class="aft-card" id="kpi-investor" data-embeddable>
+      <div class="aft-lab">Most active lead investor this quarter</div>
+      <div class="aft-bigtext dash-skeleton" data-draw="k_tinv" data-source="kpis" data-field="top_inv" data-row="0">…</div>
+      <div class="aft-note">led <span data-draw="k_tinv_led" data-source="kpis" data-field="top_inv_led" data-row="0">…</span> rounds, and took part in <span data-draw="k_tinv_n" data-source="kpis" data-field="top_inv_rounds" data-row="0">…</span> in all</div>
+    </div>
+    <div class="aft-card" id="kpi-median" data-embeddable>
+      <div class="aft-lab">Median round size</div>
+      <div class="aft-big">US$<span data-draw="k_med" data-source="kpis" data-field="med_mn" data-row="0">…</span>mn</div>
+      <div class="aft-note">vs US$<span data-draw="k_pmed" data-source="kpis" data-field="prev_med_mn" data-row="0">…</span>mn last quarter, disclosed sizes</div>
+    </div>
+    <div class="aft-card" id="kpi-week" data-embeddable>
+      <div class="aft-lab">New in the last 7 days</div>
+      <div class="aft-big dash-skeleton" data-draw="k_wk" data-source="kpis" data-field="wk_rounds" data-row="0">…</div>
+      <div class="aft-note">rounds, US$<span data-draw="k_wk_usd" data-source="kpis" data-field="wk_usd_mn" data-row="0">…</span>mn disclosed</div>
+    </div>
+    <div class="aft-card" id="kpi-big" data-embeddable>
+      <div class="aft-lab">Mega rounds (US$100mn or more)</div>
+      <div class="aft-big dash-skeleton" data-draw="k_big" data-source="kpis" data-field="cur_big" data-row="0">…</div>
+      <div class="aft-note">of the <span data-draw="k_rounds_of" data-source="kpis" data-field="cur_rounds" data-row="0">…</span> rounds this quarter</div>
+    </div>
+    <div class="aft-card" id="kpi-uni" data-embeddable>
+      <div class="aft-lab">Rounds at a US$1bn+ valuation</div>
+      <div class="aft-big dash-skeleton" data-draw="k_uni" data-source="kpis" data-field="cur_unicorn" data-row="0">…</div>
+      <div class="aft-note">this quarter, where a valuation was reported</div>
+    </div>
+  </div>
+  </div>
+  </div>
+  <div class="aft-tickwrap">
+    <p class="aft-ticklab">Largest rounds, last 7 days</p>
+    <div class="aft-ticker" data-draw="ticker" data-source="latest" aria-label="Largest rounds announced in the last 7 days"></div>
+  </div>
+  </section>
+
+  <section class="aft-interlude" id="total">
+    <div class="aft-giantwrap" data-draw="big_total" data-source="totals" aria-live="off"></div>
+    <p class="aft-source"><b>Exhibit 1.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates. Counts all tracked rounds in both baskets.</p>
+  </section>
+
+  <section class="aft-sec" id="latest">
+    <p class="aft-kicker"><span>02</span>This week</p>
+    <h2 class="aft-h2">New funding in the last 7 days</h2>
+    <p class="aft-weekline"><b data-draw="w_rounds" data-source="week_stats" data-field="rounds" data-row="0">…</b> rounds and US$<b data-draw="w_usd" data-source="week_stats" data-field="usd_bn" data-row="0">…</b>bn disclosed. Most rounds went to <b data-draw="w_sector" data-source="week_stats" data-field="top_sector" data-row="0">…</b> (<span data-draw="w_sector_n" data-source="week_stats" data-field="top_sector_rounds" data-row="0">…</span> rounds).</p>
+    <div class="aft-linewrap" id="chart-weekrounds" data-embeddable>
+      <div class="aft-rangebar" role="group" aria-label="Chart period">
+        <span class="aft-rangelab">Rounds announced per week</span>
+        <button type="button" class="aft-toggle2 aft-rangebtn" data-weeks="0" aria-pressed="true">Since July</button>
+        <button type="button" class="aft-toggle2 aft-rangebtn" data-weeks="12" aria-pressed="false">Last 12 weeks</button>
+        <button type="button" class="aft-toggle2 aft-rangebtn" data-weeks="8" aria-pressed="false">Last 8 weeks</button>
+        <button type="button" class="aft-toggle2 aft-rangebtn" data-weeks="4" aria-pressed="false">Last 4 weeks</button>
+      </div>
+      <div class="aft-chart dash-skeleton" data-draw="week_line" data-source="weekly" data-field="rounds"></div>
+    </div>
+    <div class="aft-dayshead"><p class="aft-cap">Pick a day to see its rounds, pick it again to close. Use the arrows to go back in time</p><span class="aft-daysrange" id="days-range" data-draw="days_range" data-source="all_rounds kpis" aria-live="polite"></span></div>
+    <div class="aft-daystrip">
+      <button type="button" class="aft-dayarrow" data-days-move="-1" aria-label="Show the next, more recent 7 days" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+      <div class="aft-days" data-draw="week_days" data-source="all_rounds"></div>
+      <button type="button" class="aft-dayarrow" data-days-move="1" aria-label="Show the 7 days before these"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
+    <div id="day-panel" hidden>
+      <h3 class="aft-dayhead" data-draw="week_day_title" data-source="all_rounds">…</h3>
+      <table class="aft-table aft-week" data-source="all_rounds" data-row-key="id">
+        <thead><tr>
+          <th data-field="company">Company</th><th data-field="round">Round</th>
+          <th class="aft-num" data-field="size">Size<br>(US$ mn)</th><th class="aft-num" data-field="val">Valuation<br>(US$ bn)</th>
+          <th data-field="investors">Investors<br>(lead first)</th>
+        </tr></thead>
+        <tbody data-draw="week_rows"></tbody>
+      </table>
+    </div>
+    <p class="aft-empty" id="latest-empty" hidden>No rounds were announced in this window.</p>
+    <p class="aft-source"><b>Exhibit 2.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates.</p>
+  </section>
+
+  <section class="aft-sec" id="sectors">
+    <p class="aft-kicker"><span>03</span>Sectors</p>
+    <h2 class="aft-h2">Where the money is going</h2>
+    <p class="aft-takeaway" data-draw="tk_sector" data-source="sector_rank">…</p>
+    <div class="aft-secstack">
+    <div class="aft-card aft-chartcard" id="chart-sectors" data-embeddable>
+      <h3 class="aft-h3">Top sectors this quarter</h3>
+      <p class="aft-cap">Top sectors by
+        <button type="button" class="aft-toggle" data-metric="cur_rounds" aria-pressed="true">rounds</button>
+        <button type="button" class="aft-toggle" data-metric="cur_usd_bn" aria-pressed="false">US$ bn</button>
+      </p>
+      <div class="aft-chart dash-skeleton" data-draw="sector_chart" data-source="sector_rank"></div>
+      <p class="aft-source"><b>Exhibit 3.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates.</p>
+    </div>
+    <div class="aft-card aft-infratab" id="ranking" data-embeddable>
+      <h3 class="aft-h3">Sector ranking, this quarter against last</h3>
+      <p class="aft-cap">Sector startups only, ranked by rounds this quarter
+      (<span data-draw="r_q" data-source="kpis" data-field="cur_q" data-row="0">…</span> against
+      <span data-draw="r_pq" data-source="kpis" data-field="prev_q" data-row="0">…</span>). Select a row to list its startups.</p>
+      <table class="aft-table aft-fit" data-source="sector_rank" data-row-key="sector">
+        <thead>
+          <tr class="aft-grouphead"><th colspan="2"></th><th class="aft-grp" colspan="3">This quarter</th><th class="aft-grp" colspan="2">Previous quarter</th></tr>
+          <tr>
+          <th class="aft-num" data-field="rank">#</th><th data-field="sector">Sector</th>
+          <th class="aft-num" data-field="cur_rounds">Rounds</th>
+          <th class="aft-num" data-field="cur_usd_bn">US$ bn</th>
+          <th class="aft-num" data-field="cur_big">US$100mn+</th>
+          <th class="aft-num" data-field="prev_rounds">Rounds</th>
+          <th class="aft-num" data-field="prev_usd_bn">US$ bn</th>
+        </tr></thead>
+        <tbody data-draw="rank_rows"></tbody>
+      </table>
+      <p class="aft-source"><b>Exhibit 4.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="aft-sec" id="heat">
+    <h2 class="aft-h2">Which sectors are heating up, week by week</h2>
+    <p class="aft-cap aft-capwide">Rounds per sector in each week of the quarter, for sectors with 10 or more rounds, busiest first (quarter total in brackets). Darker cells hold more rounds.</p>
+    <div class="aft-heattabs" data-draw="heat_tabs" data-source="heat"></div>
+    <div class="aft-heatwrap"><div class="aft-heat" data-draw="heatmap" data-source="heat"></div></div>
+    <p class="aft-source"><b>Exhibit 5.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates. Sector basket only.</p>
+  </section>
+
+  <section class="aft-sec aft-panel" id="sector-panel" hidden>
+    <div class="aft-panelhead">
+      <h2 class="aft-h2" data-draw="sec_title">…</h2>
+      <div class="aft-panelbtns">
+        <button type="button" class="aft-btn" id="sec-all">See all its rounds</button>
+        <button type="button" class="aft-btn" id="sec-close">Close</button>
+      </div>
+    </div>
+    <div class="aft-stats" data-draw="sec_stats" data-source="all_rounds"></div>
+    <h3 class="aft-h3">Largest rounds this quarter</h3>
+    <div class="aft-cards" data-draw="sec_deals" data-source="all_rounds"></div>
+  </section>
+
+  <section class="aft-sec" id="infra">
+    <p class="aft-kicker"><span>04</span>AI infrastructure</p>
+    <h2 class="aft-h2">AI infrastructure &amp; horizontal</h2>
+    <p class="aft-takeaway" data-draw="tk_infra" data-source="infra_rank">…</p>
+    <p class="aft-cap">AI labs, chips, data centres and other companies that sell to every industry. Kept apart from the sector ranking above.
+      This quarter: <b data-draw="i_rounds" data-source="infra_totals" data-field="cur_rounds" data-row="0">…</b> rounds, US$<b data-draw="i_usd" data-source="infra_totals" data-field="cur_usd_bn" data-row="0">…</b>bn disclosed
+      (previous quarter: <span data-draw="i_prounds" data-source="infra_totals" data-field="prev_rounds" data-row="0">…</span> rounds, US$<span data-draw="i_pusd" data-source="infra_totals" data-field="prev_usd_bn" data-row="0">…</span>bn).</p>
+    <div class="aft-infragrid">
+      <div class="aft-card aft-chartcard" id="chart-infra" data-embeddable>
+        <h3 class="aft-h3">Where the money went, this quarter</h3>
+        <p class="aft-cap">Each wedge is one sector, sized by
+          <button type="button" class="aft-btn aft-toggle2 aft-itoggle" data-metric="cur_usd_bn" aria-pressed="true">US$ bn</button>
+          <button type="button" class="aft-btn aft-toggle2 aft-itoggle" data-metric="cur_rounds" aria-pressed="false">rounds</button>
+        </p>
+        <div class="aft-chart dash-skeleton" data-draw="infra_chart" data-source="infra_rank"></div>
+        <p class="aft-source"><b>Exhibit 6.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates. Select a wedge to list its startups.</p>
+      </div>
+      <div class="aft-card aft-infratab" id="infra-table" data-embeddable>
+        <h3 class="aft-h3">Sector detail, this quarter against last</h3>
+        <p class="aft-cap">Rounds, disclosed US$ and rounds of US$100mn or more. Select a row to list its startups.</p>
+        <table class="aft-table aft-fit" data-source="infra_rank" data-row-key="sector">
+          <thead>
+            <tr class="aft-grouphead"><th colspan="2"></th><th class="aft-grp" colspan="3">This quarter</th><th class="aft-grp" colspan="2">Previous quarter</th></tr>
+            <tr>
+            <th class="aft-num" data-field="rank">#</th><th data-field="sector">Sector</th>
+            <th class="aft-num" data-field="cur_rounds">Rounds</th>
+            <th class="aft-num" data-field="cur_usd_bn">US$ bn</th>
+            <th class="aft-num" data-field="cur_big">US$100mn+</th>
+            <th class="aft-num" data-field="prev_rounds">Rounds</th>
+            <th class="aft-num" data-field="prev_usd_bn">US$ bn</th>
+          </tr></thead>
+          <tbody data-draw="infra_rows"></tbody>
+          <tfoot data-draw="infra_total" data-source="infra_rank"></tfoot>
+        </table>
+        <p class="aft-source"><b>Exhibit 7.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="aft-sec" id="cuts">
+    <p class="aft-kicker"><span>05</span>Who and where</p>
+    <h2 class="aft-h2">Who raised it, and where</h2>
+    <p class="aft-takeaway" data-draw="tk_geo" data-source="geo">…</p>
+    <div class="aft-infragrid">
+    <div class="aft-card aft-chartcard" id="chart-geo" data-embeddable>
+      <h3 class="aft-h3">Where the startups are, and at what stage</h3>
+      <p class="aft-cap">Each country's share of rounds against its share of the money.
+        <button type="button" class="aft-btn aft-toggle2" data-geo="all" aria-pressed="true">Since July</button>
+        <button type="button" class="aft-btn aft-toggle2" data-geo="q" aria-pressed="false">This quarter</button></p>
+      <div class="aft-chart dash-skeleton" data-draw="geo_chart" data-source="geo"></div>
+      <div class="aft-geostage"><h4 class="aft-h4">This quarter by stage</h4><div class="aft-bars" data-draw="cut_stage" data-source="cuts"></div></div>
+      <p class="aft-source"><b>Exhibit 8.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates. Country is where the company is headquartered.</p>
+    </div>
+    <div class="aft-card" id="cuts-panels" data-embeddable>
+      <h3 class="aft-h3">This quarter by round size and lead investor</h3>
+      <p class="aft-cap">All counted rounds this quarter, sector and horizontal together. Bars show the number of rounds; the right-hand figure is disclosed funding in US$ bn. <span data-draw="cut_india" data-source="cuts">…</span></p>
+      <div class="aft-cutstack">
+        <div><h4 class="aft-h4">By round size</h4><div class="aft-bars" data-draw="cut_band" data-source="cuts"></div></div>
+        <div><h4 class="aft-h4">Most active lead investors</h4><div class="aft-bars" data-draw="cut_investor" data-source="cuts"></div></div>
+      </div>
+      <p class="aft-source"><b>Exhibit 9.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates.</p>
+    </div>
+    </div>
+  </section>
+
+  <section class="aft-sec" id="value">
+    <p class="aft-kicker"><span>06</span>Price and pace</p>
+    <h2 class="aft-h2">What investors pay, and how fast it climbs</h2>
+    <p class="aft-cap" data-draw="val_stage" data-source="val_size">…</p>
+    <div class="aft-split">
+      <div class="aft-card aft-chartcard" id="chart-valsize" data-embeddable>
+        <h3 class="aft-h3">Valuation against round size</h3>
+        <p class="aft-cap">Each dot is one round, placed at its actual size and valuation; hover for the figures. Only rounds that state a valuation appear, and companies mostly announce one when it is large, so the chart leans towards unicorns.</p>
+        <div class="aft-chart dash-skeleton" data-draw="val_scatter" data-source="val_size"></div>
+      </div>
+      <div class="aft-card" id="chart-valsector" data-embeddable>
+        <h3 class="aft-h3">Valuation as a multiple of round size, by sector</h3>
+        <p class="aft-cap">Median of valuation divided by the amount raised.</p>
+        <div class="aft-bars dash-skeleton" data-draw="val_bysector" data-source="val_size"></div>
+      </div>
+    </div>
+    <p class="aft-source"><b>Exhibit 10.</b> Source: company announcements and press. Only rounds that disclose both the amount and a valuation not stated as pre-money. Both axes use log scales.</p>
+    <h3 class="aft-h3 aft-subhead">Speed and step-ups: companies that had raised before</h3>
+    <p class="aft-cap" data-draw="step_note" data-source="stepups">…</p>
+    <div class="aft-split">
+      <div class="aft-card" id="step-sectors" data-embeddable>
+        <h3 class="aft-h3">By sector, fastest to raise again first</h3>
+        <div class="aft-scroll aft-short">
+          <table class="aft-table" data-source="stepups">
+            <thead><tr><th>Sector</th><th class="aft-num">Companies</th><th class="aft-num">Months since last round</th><th class="aft-num">Valuation step-up</th></tr></thead>
+            <tbody data-draw="step_sectors"></tbody>
+          </table>
+        </div>
+        <p class="aft-cap">Medians. Highlighted sectors raise again faster than the overall median. Step-up shown where three or more companies give both valuations.</p>
+      </div>
+      <div class="aft-card" id="step-top" data-embeddable>
+        <h3 class="aft-h3">Biggest valuation step-ups</h3>
+        <div class="aft-scroll aft-short">
+          <table class="aft-table" data-source="stepups" data-row-key="company">
+            <thead><tr><th>Company</th><th>Earlier to now</th><th class="aft-num">Months</th><th class="aft-num">Step-up</th></tr></thead>
+            <tbody data-draw="step_top"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="aft-source"><b>Exhibit 11.</b> Source: each company's earlier rounds as stated by its sources, checked against two or three sources. Step-up compares this round's valuation with the latest earlier valuation stated in US$; pre-money figures are left out.</p>
+  </section>
+
+  <section class="aft-sec" id="stages">
+    <h2 class="aft-h2">Stage mix by month, and who came back for more</h2>
+    <div class="aft-grid2 aft-lead2">
+      <div class="aft-card aft-chartcard" id="chart-stage" data-embeddable>
+        <div class="aft-rangebar"><h3 class="aft-h3 aft-rangelab">Share of each month by stage</h3>
+          <button type="button" class="aft-btn aft-toggle" data-stage-by="rounds" aria-pressed="true">Rounds</button>
+          <button type="button" class="aft-btn aft-toggle" data-stage-by="usd" aria-pressed="false">US$</button></div>
+        <div class="aft-stages" data-draw="stage_bars" data-source="stage_mix"></div>
+      </div>
+      <div class="aft-card" id="repeaters" data-embeddable>
+        <h3 class="aft-h3">Startups that raised more than once</h3>
+        <p class="aft-cap">Two or more tracked rounds since July. Valuation change only where both rounds reported one</p>
+        <div class="aft-scroll aft-short">
+          <table class="aft-table" data-source="repeaters" data-row-key="company">
+            <thead><tr><th data-field="company">Company</th><th class="aft-num" data-field="rounds">Rounds</th><th data-field="last_round">Path</th><th class="aft-num" data-field="days">Days apart</th><th class="aft-num" data-field="last_size">Size (US$ mn)</th><th class="aft-num" data-field="val_x">Valuation change</th></tr></thead>
+            <tbody data-draw="rep_rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <p class="aft-source"><b>Exhibit 12.</b> Source: company announcements and press, each round checked against two or three sources. Disclosed amounts only; other currencies at ECB average rates. Stage is read from the round name.</p>
+  </section>
+
+  <section class="aft-sec aft-band" id="explorer">
+    <p class="aft-kicker"><span>—</span>Reference</p>
+    <h2 class="aft-h2">All tracked rounds</h2>
+    <div class="aft-controls">
+      <input class="aft-input" id="f-search" type="search" placeholder="Search company, investor or description" aria-label="Search rounds">
+      <select class="dash-select" id="f-basket" aria-label="Basket"><option value="">Both baskets</option><option value="Sector">Sector startups</option><option value="Horizontal">AI infrastructure &amp; horizontal</option></select>
+      <select class="dash-select" data-draw="f_sector" aria-label="Sector" data-source="all_rounds"></select>
+      <select class="dash-select" data-draw="f_quarter" aria-label="Quarter" data-source="all_rounds"></select>
+      <button type="button" class="aft-btn aft-toggle2" id="f-india" aria-pressed="false">India only</button>
+      <button type="button" class="aft-btn" id="f-reset">Reset</button>
+      <button type="button" class="aft-btn" id="x-csv">Download CSV</button>
+    </div>
+    <div class="aft-xhead">
+      <p class="aft-cap"><span data-draw="x_count">…</span> rounds match. Scroll inside the table to see them all; select a company name to see all of its rounds</p>
+      <label class="aft-sortlab">Sort by <select class="dash-select" id="f-sort" aria-label="Sort rounds by"><option value="date">Newest first</option><option value="size">Largest round first</option><option value="val">Highest valuation first</option><option value="total">Most raised in total first</option><option value="company">Company A to Z</option></select></label>
+    </div>
+    <div class="aft-scroll aft-xbox" tabindex="0" aria-label="All tracked rounds, scrolls inside this box">
+      <table class="aft-table aft-xtable" data-source="all_rounds" data-row-key="id">
+        <thead><tr>
+          <th data-field="date">Date</th><th data-field="company">Company and what it builds</th><th data-field="hq">HQ</th>
+          <th data-field="sector">Sector</th><th data-field="round">Round</th>
+          <th class="aft-num" data-field="size">Size (US$ mn)</th><th class="aft-num" data-field="val">Valuation (US$ bn)</th><th class="aft-num" data-field="total">Total raised (US$ mn)</th>
+          <th data-field="investors">Investors (lead first)</th>
+        </tr></thead>
+        <tbody data-draw="x_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="aft-sec aft-panel" id="company-panel" hidden>
+    <div class="aft-panelhead">
+      <h2 class="aft-h2" data-draw="co_title">…</h2>
+      <div class="aft-panelbtns"><button type="button" class="aft-btn" id="co-close">Close</button></div>
+    </div>
+    <p class="aft-codesc" data-draw="co_meta" data-source="company_rounds">…</p>
+    <p class="aft-cap" data-draw="co_hist" data-source="company_rounds"></p>
+    <div class="aft-scroll">
+      <table class="aft-table" data-source="company_rounds" data-row-key="id">
+        <thead><tr>
+          <th data-field="date">Date</th><th data-field="round">Round</th><th class="aft-num" data-field="size">Size (US$ mn)</th>
+          <th class="aft-num" data-field="val">Valuation (US$ bn)</th><th data-field="investors">Investors (lead first)</th><th data-field="size_text">Notes</th><th data-field="url">Source</th>
+        </tr></thead>
+        <tbody data-draw="co_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="aft-grid2">
+    <div class="aft-card" id="runlog">
+      <h2 class="aft-h2">Daily update log</h2>
+      <p class="aft-cap">What each end-of-day run found</p>
+      <ul class="aft-log" data-draw="log_list" data-source="runlog"></ul>
+    </div>
+    <div class="aft-card" id="verify">
+      <h2 class="aft-h2">Waiting for your check</h2>
+      <p class="aft-cap">Rounds that need a decision before they count, newest additions first</p>
+      <div class="aft-scroll aft-short">
+        <table class="aft-table" data-source="verify" data-row-key="id">
+          <thead><tr><th data-field="company">Company</th><th data-field="round">Round</th><th data-field="size_text">Size</th><th data-field="need">What is needed</th></tr></thead>
+          <tbody data-draw="verify_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <details class="aft-details" id="method">
+    <summary>How rounds are counted</summary>
+    <p>A round is counted when it is announced as closed by a startup whose core product is AI. Rounds only reported as “in talks”, corporate carve-outs, grants, pure debt and pure share sales by existing holders are left out. Companies based in Korea and Japan are left out. Sizes are headline amounts in US$ mn; other currencies are converted at the European Central Bank average rate for the month of announcement. A size or valuation that was not disclosed is shown as “Not disclosed” and adds nothing to sums. Each startup counts once per quarter, at its latest round. AI infrastructure and horizontal companies (AI labs and models, chips, data centres and GPU cloud, training data, developer tools, workplace agents, safety and governance) are tracked in their own basket and kept out of the sector ranking; chip makers and data-centre builders are counted there. Quarters are calendar quarters.</p>
+  </details>
+</div>
+
+<script src="app.js"></script>
