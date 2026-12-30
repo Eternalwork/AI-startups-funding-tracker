@@ -98,7 +98,7 @@
       <h3 class="aft-dayhead" data-draw="week_day_title" data-source="all_rounds">…</h3>
       <table class="aft-table aft-week" data-source="all_rounds" data-row-key="id">
         <thead><tr>
-          <th data-field="company">Company</th><th data-field="round">Round</th>
+          <th data-field="company">Company</th><th data-field="sector">Sector</th><th data-field="round">Round</th>
           <th class="aft-num" data-field="size">Size<br>(US$ mn)</th><th class="aft-num" data-field="val">Valuation<br>(US$ bn)</th>
           <th data-field="investors">Investors<br>(lead first)</th>
         </tr></thead>
@@ -115,8 +115,9 @@
     <p class="aft-takeaway" data-draw="tk_sector" data-source="sector_rank">…</p>
     <div class="aft-secstack">
     <div class="aft-card aft-chartcard" id="chart-sectors" data-embeddable>
-      <h3 class="aft-h3">Top sectors this quarter</h3>
-      <p class="aft-cap">Top sectors by
+      <h3 class="aft-h3">Which sectors are growing, against the same point last quarter</h3>
+      <p class="aft-cap">The biggest risers and fallers, comparing this quarter so far with the same number of days into last quarter.</p>
+      <p class="aft-cap aft-togrow">Change in
         <button type="button" class="aft-toggle" data-metric="cur_rounds" aria-pressed="true">rounds</button>
         <button type="button" class="aft-toggle" data-metric="cur_usd_bn" aria-pressed="false">US$ bn</button>
       </p>

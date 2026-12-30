@@ -262,7 +262,8 @@
 .aft-table tbody tr:first-child td.aft-num:first-child { font-weight: 500; }
 .aft-table tbody tr:last-child td { border-bottom: 2px solid var(--color-ink); }
 .aft-week { table-layout: fixed; }
-.aft-week th:nth-child(1) { width: 36%; } .aft-week th:nth-child(2) { width: 13%; } .aft-week th:nth-child(3) { width: 11%; } .aft-week th:nth-child(4) { width: 11%; } .aft-week th:nth-child(5) { width: 29%; }
+.aft-week th:nth-child(1) { width: 29%; } .aft-week th:nth-child(2) { width: 16%; } .aft-week th:nth-child(3) { width: 11%; } .aft-week th:nth-child(4) { width: 9%; } .aft-week th:nth-child(5) { width: 10%; } .aft-week th:nth-child(6) { width: 25%; }
+#dash-root .aft-week td.aft-seccell { color: var(--color-ink-2); }
 .aft-week td, .aft-week th { white-space: normal; overflow-wrap: anywhere; }
 .aft-table tr.aft-dayrow td { background: var(--color-paper-3); font-weight: 500; font-size: var(--text-xs); padding-top: var(--space-2xs); padding-bottom: var(--space-2xs); }
 .aft-coline { display: flex; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap; }
@@ -608,3 +609,17 @@
 #dash-root .aft-barrow { grid-template-columns: minmax(0, 1.3fr) minmax(40px, 1fr) 48px 56px; }
 #dash-root .aft-geostage { margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
 #dash-root .aft-barhead + .aft-barrow .aft-barfill { background: var(--color-accent); }
+
+/* top sectors: ranked slim bars */
+#dash-root .aft-seclab { font-size: 13px; fill: var(--color-ink); }
+#dash-root .aft-secval { font-size: 13px; font-weight: 600; fill: var(--color-ink); font-variant-numeric: tabular-nums; }
+#dash-root .aft-sectrack { fill: var(--color-ink); opacity: 0.06; }
+#dash-root .aft-secbar { fill: var(--color-ink); opacity: 0.82; }
+#dash-root .aft-secbar.aft-sectop { fill: var(--color-accent, #ff6b35); opacity: 1; }
+#dash-root .aft-secprev { stroke: var(--color-ink); stroke-width: 2; opacity: 0.55; }
+#dash-root .aft-sechit { fill: transparent; }
+#dash-root .aft-secrow:hover .aft-sechit { fill: var(--color-ink); opacity: 0.04; }
+#dash-root .aft-seckey text { font-size: 12px; fill: var(--color-ink-2); }
+#dash-root .aft-secbar.aft-secdown { fill: var(--color-ink); opacity: 0.35; }
+#dash-root .aft-seczero { stroke: var(--color-ink); stroke-width: 1; opacity: 0.35; }
+#dash-root .aft-togrow { white-space: nowrap; margin-top: 4px; }

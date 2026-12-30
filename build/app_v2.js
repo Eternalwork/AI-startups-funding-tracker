@@ -142,14 +142,24 @@ dash.calc('sector_rank', {
     const k = (kpiRows || [])[0];
     if (!k) return [];
     const m = new Map();
+    // the same point last quarter: as many days into the previous quarter as we are into this one
+    const ref = /^\d{4}-\d{2}-\d{2}/.test(k.last_run || '') && k.last_run > k.as_of ? k.last_run.slice(0, 10) : String(k.as_of || '').slice(0, 10);
+    let cut = null;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(ref)) {
+      const y = +ref.slice(0, 4), mo = +ref.slice(5, 7), q0 = Math.floor((mo - 1) / 3) * 3;
+      const cs = Date.UTC(y, q0, 1), ps = Date.UTC(y, q0 - 3, 1), days = (Date.parse(ref + 'T00:00:00Z') - cs) / 86400000;
+      cut = new Date(Math.min(ps + days * 86400000, cs - 86400000)).toISOString().slice(0, 10);
+    }
     for (const r of rounds || []) {
       if (r.track !== 'Sector' || (r.quarter !== k.cur_q && r.quarter !== k.prev_q)) continue;
-      const o = m.get(r.sector) || { sector: r.sector, cur_rounds: 0, cur_usd: 0, cur_big: 0, prev_rounds: 0, prev_usd: 0 };
-      if (r.quarter === k.cur_q) { o.cur_rounds++; o.cur_usd += r.size || 0; if ((r.size || 0) >= 100) o.cur_big++; } else { o.prev_rounds++; o.prev_usd += r.size || 0; }
+      const o = m.get(r.sector) || { sector: r.sector, cur_rounds: 0, cur_usd: 0, cur_big: 0, prev_rounds: 0, prev_usd: 0, same_rounds: 0, same_usd: 0 };
+      if (r.quarter === k.cur_q) { o.cur_rounds++; o.cur_usd += r.size || 0; if ((r.size || 0) >= 100) o.cur_big++; }
+      else { o.prev_rounds++; o.prev_usd += r.size || 0; if (!cut || (r.date && r.date <= cut)) { o.same_rounds++; o.same_usd += r.size || 0; } }
       m.set(r.sector, o);
     }
     return [...m.values()].sort((a, b) => b.cur_rounds - a.cur_rounds || b.cur_usd - a.cur_usd)
-      .map((o, i) => ({ rank: i + 1, sector: o.sector, cur_rounds: o.cur_rounds, cur_usd_bn: Math.round(o.cur_usd / 10) / 100, cur_big: o.cur_big, prev_rounds: o.prev_rounds, prev_usd_bn: Math.round(o.prev_usd / 10) / 100 }));
+      .map((o, i) => ({ rank: i + 1, sector: o.sector, cur_rounds: o.cur_rounds, cur_usd_bn: Math.round(o.cur_usd / 10) / 100, cur_big: o.cur_big, prev_rounds: o.prev_rounds, prev_usd_bn: Math.round(o.prev_usd / 10) / 100,
+        same_rounds: o.same_rounds, same_usd_bn: Math.round(o.same_usd / 10) / 100, same_to: cut }));
   },
 });
 
@@ -312,22 +322,39 @@ dash.draw('sector_chart', (box) => {
   const s = dash.data('sector_rank'); clearSkel(box, s.status);
   if (s.status === 'error') return chartMsg(box, 'This chart could not be loaded.');
   if (s.status !== 'ok' || !s.data || !s.data.length) return box.replaceChildren();
-  const data = [...s.data].sort((a, b) => b[sectorMetric] - a[sectorMetric]).slice(0, 12);
-  const W = Math.max(280, box.clientWidth), H = 400, longest = d3.max(data, (d) => String(secShort(d.sector)).length) || 10, m = { t: 22, r: 4, b: Math.round(longest * 6.2 * 0.64 + 18), l: Math.round(longest * 6.6 * 0.8) + 8 };
+  // change against the same point last quarter: risers to the right in orange, fallers to the left in grey
+  const isR = sectorMetric === 'cur_rounds', curK = isR ? 'cur_rounds' : 'cur_usd_bn', sameK = isR ? 'same_rounds' : 'same_usd_bn';
+  const rows = s.data.map((d) => ({ ...d, chg: Math.round((d[curK] - d[sameK]) * 100) / 100 })).filter((d) => d.chg !== 0);
+  const up = rows.filter((d) => d.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 7);
+  const down = rows.filter((d) => d.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5).reverse();
+  const data = [...up, ...down];
+  if (!data.length) return chartMsg(box, 'No change against the same point last quarter yet.');
+  const fmt = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + (isR ? fmtNum(Math.abs(v), 0) : fmtNum(Math.abs(v), Math.abs(v) >= 10 ? 1 : 2));
+  const W = Math.max(320, box.clientWidth), row = 30, barH = 12;
+  const longest = d3.max(data, (d) => secShort(d.sector).length) || 10, labW = Math.min(Math.round(longest * 7.2), 230);
+  const plotW = Math.min(W - labW - 24, 760), x0 = Math.round((W - (labW + 12 + plotW)) / 2), m = { t: 8, l: x0 + labW + 12 };
+  const H = m.t + data.length * row + (down.length && up.length ? 10 : 0) + 8;
+  const lo = Math.min(0, d3.min(data, (d) => d.chg)), hi = Math.max(0, d3.max(data, (d) => d.chg));
+  const x = d3.scaleLinear().domain([lo, hi]).range([m.l + 44, m.l + plotW - 44]);
+  const yOf = (i) => m.t + i * row + (down.length && i >= up.length ? 10 : 0);
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img')
-    .attr('aria-label', 'Column chart of the top sectors this quarter by ' + (sectorMetric === 'cur_rounds' ? 'number of rounds' : 'disclosed funding in US$ bn') + ': ' + data.map((d) => d.sector + ' ' + d[sectorMetric]).join(', '));
-  const x = d3.scaleBand().domain(data.map((d) => d.sector)).range([m.l, W - m.r]).padding(0.22);
-  const y = d3.scaleLinear().domain([0, d3.max(data, (d) => d[sectorMetric]) || 1]).range([H - m.b, m.t]);
+    .attr('aria-label', 'Change in ' + (isR ? 'rounds' : 'disclosed US$ bn') + ' by sector against the same point last quarter: ' + data.map((d) => d.sector + ' ' + fmt(d.chg)).join(', '));
+  svg.append('line').attr('class', 'aft-seczero').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 2).attr('y2', H - 4);
   const tip = document.createElement('div'); tip.className = 'aft-tip'; tip.hidden = true;
-  svg.append('line').attr('class', 'aft-base').attr('x1', m.l).attr('x2', W - m.r).attr('y1', H - m.b).attr('y2', H - m.b);
-  const g = svg.append('g').selectAll('g').data(data).join('g');
-  g.append('rect').attr('class', 'aft-bar').attr('x', (d) => x(d.sector)).attr('width', x.bandwidth()).attr('y', (d) => y(d[sectorMetric])).attr('height', (d) => Math.max(1, y(0) - y(d[sectorMetric]))).attr('rx', 2);
-  g.append('text').attr('class', 'aft-val').attr('x', (d) => x(d.sector) + x.bandwidth() / 2).attr('y', (d) => y(d[sectorMetric]) - 6).attr('text-anchor', 'middle')
-    .text((d) => (sectorMetric === 'cur_rounds' ? fmtNum(d.cur_rounds, 0) : fmtNum(d.cur_usd_bn, d.cur_usd_bn >= 10 ? 1 : 2)));
-  // names under the columns, set at an angle so long names fit
-  g.append('text').attr('class', 'aft-val aft-collab').attr('transform', (d) => `translate(${x(d.sector) + x.bandwidth() / 2},${H - m.b + 10}) rotate(-40)`).attr('text-anchor', 'end').attr('dy', '0.35em').text((d) => secShort(d.sector));
-  g.on('pointermove', (event, d) => showTip(box, tip, event, d.sector, [fmtNum(d.cur_rounds, 0) + ' rounds this quarter', 'US$' + fmtNum(d.cur_usd_bn, 2) + 'bn disclosed', fmtNum(d.prev_rounds, 0) + ' rounds previous quarter']))
-    .on('pointerleave', () => { tip.hidden = true; });
+  const g = svg.append('g').selectAll('g').data(data).join('g').attr('class', 'aft-secrow').attr('transform', (d, i) => `translate(0,${yOf(i)})`);
+  g.append('rect').attr('class', 'aft-sechit').attr('x', x0).attr('y', 0).attr('width', labW + 12 + plotW).attr('height', row);
+  g.append('text').attr('class', 'aft-seclab').attr('x', x0 + labW).attr('y', row / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text((d) => secShort(d.sector));
+  g.append('rect').attr('class', (d) => 'aft-secbar' + (d.chg > 0 ? ' aft-sectop' : ' aft-secdown')).attr('y', (row - barH) / 2).attr('height', barH).attr('rx', barH / 2)
+    .attr('x', (d) => Math.min(x(0), x(d.chg))).attr('width', (d) => Math.max(barH, Math.abs(x(d.chg) - x(0))));
+  g.append('text').attr('class', 'aft-secval').attr('y', row / 2).attr('dy', '0.32em')
+    .attr('x', (d) => (d.chg > 0 ? x(d.chg) + 8 : x(d.chg) - 8)).attr('text-anchor', (d) => (d.chg > 0 ? 'start' : 'end')).text((d) => fmt(d.chg));
+  const same = s.data[0] && s.data[0].same_to ? ' (to ' + fmtDay(s.data[0].same_to) + ')' : '';
+  g.on('pointermove', (event, d) => showTip(box, tip, event, d.sector, [
+      (isR ? fmtNum(d.cur_rounds, 0) + ' rounds' : 'US$' + fmtNum(d.cur_usd_bn, 2) + 'bn') + ' this quarter so far',
+      (isR ? fmtNum(d.same_rounds, 0) + ' rounds' : 'US$' + fmtNum(d.same_usd_bn, 2) + 'bn') + ' at the same point last quarter' + same,
+      'Select to list its startups']))
+    .on('pointerleave', () => { tip.hidden = true; })
+    .on('click', (event, d) => openSector(d.sector)).style('cursor', 'pointer');
   box.replaceChildren(svg.node(), tip);
 });
 document.querySelectorAll('.aft-toggle').forEach((btn) => btn.addEventListener('click', () => {
@@ -731,7 +758,7 @@ const investorCell = (tr, r) => {
 };
 dash.draw('week_rows', (tbody) => {
   const l = dash.data('all_rounds');
-  if (l.status === 'error') return failRow(tbody, 5, 'This list could not be loaded.');
+  if (l.status === 'error') return failRow(tbody, 6, 'This list could not be loaded.');
   const days = weekDays(); if (!days) return tbody.replaceChildren();
   const d = days.find((x) => x.date === state.day); const rows = d ? d.rows : [];
   if (!rows.length) return tbody.replaceChildren();
@@ -740,8 +767,8 @@ dash.draw('week_rows', (tbody) => {
     const co = document.createElement('td'); co.className = 'aft-cocell'; const top = el('div', 'aft-coline'); top.appendChild(coButton(r.company));
     if (r.is_new) top.appendChild(el('span', 'aft-tag', 'New'));
     if (/^https?:/.test(r.url)) { const a = el('a', 'aft-srclink', 'source ↗'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.title = r.src || 'Source'; top.appendChild(a); }
-    co.append(top, el('div', 'aft-cosub', r.sector.replace(/ \(.*\).*$/, '') + (r.desc ? ' — ' + r.desc : ''))); tr.appendChild(co);
-    td(tr, r.round); const szc = td(tr, r.size != null ? fmtNum(r.size, r.size % 1 ? 1 : 0) : (floorNum(r) || (r.total != null ? 'Not disclosed (US$' + fmtNum(r.total, 0) + 'mn total)' : 'Not disclosed')), 'aft-num'); if (r.size == null && r.size_min_text) szc.title = r.size_min_text;
+    if (r.desc) co.append(top, el('div', 'aft-cosub', r.desc)); else co.append(top); tr.appendChild(co);
+    td(tr, r.sector.replace(/ \(.*\).*$/, ''), 'aft-seccell'); td(tr, r.round); const szc = td(tr, r.size != null ? fmtNum(r.size, r.size % 1 ? 1 : 0) : (floorNum(r) || (r.total != null ? 'Not disclosed (US$' + fmtNum(r.total, 0) + 'mn total)' : 'Not disclosed')), 'aft-num'); if (r.size == null && r.size_min_text) szc.title = r.size_min_text;
     td(tr, r.val != null ? fmtNum(r.val, 2) : 'Not disclosed', 'aft-num'); investorCell(tr, r);
     return tr;
   }));
@@ -1158,7 +1185,7 @@ dash.draw('rep_rows', (tbody) => {
     td(tr, fmtNum(r.rounds, 0), 'aft-num');
     const path = td(tr, r.first_round + ' to ' + r.last_round); const sub2 = document.createElement('div'); sub2.className = 'aft-xsub'; sub2.textContent = fmtDay(r.first_date) + ' to ' + fmtDay(r.last_date); path.appendChild(sub2);
     td(tr, fmtNum(r.days, 0), 'aft-num');
-    td(tr, (r.first_size != null ? fmtNum(r.first_size, r.first_size % 1 ? 1 : 0) : 'n/d') + ' to ' + (r.last_size != null ? fmtNum(r.last_size, r.last_size % 1 ? 1 : 0) : 'n/d'), 'aft-num');
+    { const f = (v) => (v != null ? fmtNum(v, v % 1 ? 1 : 0) : 'not disclosed'); td(tr, r.first_size == null && r.last_size == null ? 'Not disclosed' : f(r.first_size) + ' to ' + f(r.last_size), 'aft-num'); }
     td(tr, r.val_x != null ? r.val_x + 'x' : 'Not disclosed', 'aft-num');
     return tr;
   }));
