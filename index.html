@@ -1061,6 +1061,15 @@ const TS = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
 const fmtDate = d3.utcFormat('%-d %b %Y');
 const fmtDay = (d) => (d ? fmtDate(new Date(TS(d))) : 'n/d');
 const ND = (t) => String(t).replace(/\bn\/d\b/gi, 'Not disclosed');
+// Investor lists: drop "no lead named" notes and stray "Not disclosed" items; say "Not disclosed" only when no investor at all is known.
+const NOLEAD = /^\s*(n\/d|not disclosed|none|-|—)?\s*$|^\s*\(?\s*no lead\b/i;
+const invClean = (s) => {
+  let t = String(s || '').replace(/\(\s*no lead\b[^()]*(\([^()]*\)[^()]*)*\)/gi, '').replace(/\bno lead named\b[^;·]*/gi, '');
+  const parts = t.split(/\s*[;·]\s*/).map((x) => x.replace(/^[\s,·-]+|[\s,·-]+$/g, '').trim())
+    .filter((x) => x && !/^(n\/d|not disclosed|none named|undisclosed( investors)?)\.?$/i.test(x));
+  return parts.join('; ');
+};
+const leadClean = (s) => (NOLEAD.test(String(s || '')) ? '' : String(s));
 const fmtNum = (v, dp) => (v == null ? 'Not disclosed' : v.toLocaleString('en-US', { minimumFractionDigits: dp || 0, maximumFractionDigits: dp == null ? 2 : dp }));
 
 // ---------- speed: skip a redraw when nothing it reads has changed
@@ -1141,7 +1150,7 @@ dash.calc('all_rounds', {
       track: r.track || 'Sector', sector: r.sector || 'Unclassified', round: roundLabel(r.round), stage: r.stage || 'Unlabelled',
       size: typeof r.size === 'number' ? r.size : null, size_text: r.size_text || '', size_min: typeof r.size === 'number' ? null : (typeof r.size_min === 'number' ? r.size_min : null), size_min_text: r.size_min_text || '', val: typeof r.val === 'number' ? r.val : null, val_text: r.val_text || '',
       lead: r.lead || 'n/d', desc: r.desc || '', src: r.src || '', url: r.url || '', added: r.added || '', origin: r.origin || '', india: !!r.india || /india/i.test(r.hq || ''),
-      total: typeof r.total === 'number' ? r.total : null, fin: r.fin || '', investors: r.investors || '', investors_src: r.investors_src || '', checked: r.checked || '',
+      total: typeof r.total === 'number' ? r.total : null, fin: r.fin || '', investors: invClean(r.investors), investors_src: r.investors_src || '', checked: r.checked || '',
     })).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.size || 0) - (a.size || 0));
   },
 });
@@ -1565,12 +1574,12 @@ dash.draw('x_rows', (tbody) => {
     const numCell = (text) => { const c = td(tr, text, 'aft-num'); if (/^not disclosed\b/i.test(c.textContent)) { if (c.textContent.length > 13) c.title = c.textContent; c.textContent = 'Not disclosed'; c.classList.add('aft-xnd'); return c; } if (c.textContent.length > 18) { const t = c.textContent; c.textContent = ''; const d = document.createElement('div'); d.className = 'aft-xclamp'; d.textContent = t; d.title = t; c.appendChild(d); } return c; };
     const sc2 = numCell(sizeText(r)); if (r.size == null && r.size_min_text) sc2.title = r.size_min_text; numCell(valText(r)); numCell(r.total != null ? fmtNum(r.total, r.total % 1 ? 1 : 0) : 'Not disclosed');
     const inv = document.createElement('td'); inv.className = 'aft-xinv';
-    const lead = r.lead && r.lead !== 'n/d' ? r.lead : '';
-    const all = r.investors || lead || '';
+    const lead = leadClean(r.lead);
+    const all = invClean(r.investors) || lead || '';
     if (!all) inv.textContent = 'Not disclosed';
     else {
       const b = document.createElement('div'); b.className = 'aft-xlead'; const full = lead ? ND(lead) : ND(all.split(/[,;]/)[0]); b.textContent = full.replace(/\s*\([^)]*\)/g, '').trim() || full; b.title = full; inv.appendChild(b);
-      const rest = (r.investors || '').split(/[,;]/).map((x) => x.trim()).filter((x) => x && (!lead || !lead.toLowerCase().includes(x.toLowerCase())));
+      const rest = invClean(r.investors).split(/[,;]/).map((x) => x.trim()).filter((x) => x && (!lead || !lead.toLowerCase().includes(x.toLowerCase())));
       if (rest.length) { const o = document.createElement('div'); o.className = 'aft-xsub aft-xmore'; o.textContent = rest.join(', '); o.title = rest.join(', '); inv.appendChild(o); }
     }
     tr.appendChild(inv);
@@ -1672,7 +1681,7 @@ dash.calc('company_rounds', {
     return [...byId.values()].map((r) => ({
       id: r.id, company: r.company, date: r.date || null, round: roundLabel(r.round), history: histList(r.history), size: typeof r.size === 'number' ? r.size : null, size_text: r.size_text || '',
       val: typeof r.val === 'number' ? r.val : null, val_text: r.val_text || '', lead: r.lead || 'n/d', desc: r.desc || '', hq: r.hq || 'n/d', sector: r.sector || '',
-      total: typeof r.total === 'number' ? r.total : null, src: r.src || '', url: r.url || '', investors: r.investors || '',
+      total: typeof r.total === 'number' ? r.total : null, src: r.src || '', url: r.url || '', investors: invClean(r.investors),
     })).sort((a, b) => String(a.company).localeCompare(String(b.company)) || (b.date || '').localeCompare(a.date || ''));
   },
 });
@@ -1715,7 +1724,7 @@ const dealCard = (r) => {
   const meta = el('div', 'aft-dealmeta', [r.round && r.round !== 'n/d' ? r.round : 'Round n/d', r.val != null ? 'US$' + fmtNum(r.val, 2) + 'bn valuation' : null].filter(Boolean).join(' · '));
   const chip = el('span', 'aft-chip', r.sector);
   const desc = el('p', 'aft-dealdesc', r.desc || 'No description in the source.');
-  const foot = el('div', 'aft-dealfoot'); foot.appendChild(el('span', 'aft-deallead', 'Lead: ' + (r.lead || 'n/d')));
+  const foot = el('div', 'aft-dealfoot'); foot.appendChild(el('span', 'aft-deallead', leadClean(r.lead) ? 'Lead: ' + leadClean(r.lead) : (invClean(r.investors) ? 'Investors: ' + invClean(r.investors).split(';').slice(0, 2).map((x) => x.trim()).join(', ') + (invClean(r.investors).split(';').length > 2 ? ' and others' : '') : 'Investors: Not disclosed')));
   if (/^https?:\/\//.test(r.url || '')) { const a = el('a', 'aft-src', 'Source'); a.href = r.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.title = r.src || ''; foot.appendChild(a); }
   card.append(top, amt, meta, chip, desc, foot);
   return card;
@@ -1809,7 +1818,7 @@ dash.draw('week_day_title', (h) => { const days = weekDays(); const d = days && 
 // Lead first, then up to three more names; the full list is in the tooltip and on the company view.
 const investorCell = (tr, r) => {
   const c = document.createElement('td'); c.className = 'aft-inv';
-  const full = ND(r.investors || r.lead || 'Not disclosed'); const parts = full.split(';').map((x) => x.trim()).filter(Boolean);
+  const full = ND(invClean(r.investors) || leadClean(r.lead) || 'Not disclosed'); const parts = full.split(';').map((x) => x.trim()).filter(Boolean);
   if (parts.length <= 4) c.textContent = parts.join(' · ') || 'Not disclosed';
   else { c.textContent = parts.slice(0, 4).join(' · ') + ' '; c.appendChild(el('span', 'aft-more', '+' + (parts.length - 4) + ' more')); c.title = full; }
   tr.appendChild(c); return c;
@@ -1912,7 +1921,7 @@ dash.draw('co_rows', (tbody) => {
   tbody.replaceChildren(...rows.map((r) => {
     const tr = document.createElement('tr'); tr.dataset.key = r.id;
     td(tr, r.date ? fmtDay(r.date) : 'n/d', 'aft-nowrap'); td(tr, r.round); td(tr, r.size != null ? fmtNum(r.size, r.size % 1 ? 2 : 0) : (floorNum(r) || 'Not disclosed'), 'aft-num'); td(tr, r.val != null ? fmtNum(r.val, 2) : 'n/d', 'aft-num');
-    td(tr, r.investors || r.lead, 'aft-wide'); td(tr, [r.size_text, r.val_text].filter(Boolean).join('; ') || '—', 'aft-wide'); srcCell(tr, r);
+    td(tr, ND(invClean(r.investors) || leadClean(r.lead) || 'Not disclosed'), 'aft-wide'); td(tr, [r.size_text, r.val_text].filter(Boolean).join('; ') || '—', 'aft-wide'); srcCell(tr, r);
     return tr;
   }));
 });
